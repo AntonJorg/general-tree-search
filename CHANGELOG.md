@@ -43,7 +43,7 @@ Entry format:
 - **Effect:** pending a decision with Thomas. Once accepted, delete the old passage and the markers.
 
 ## 2026-11-29: Explicit default value d, as in Algorithm 1
-- **Repo(s):** code `385bca6`
+- **Repo(s):** code `dcee5c8`
 - **What:**
   - **Core:** `AgentDefinition` requires `default_value` (the paper's d). `search()` gives it to the root (v(n₀) = d), and `single_expand` gives it to every new node (v(m) = d, Def. 4). `Node` takes `values` explicitly instead of starting from `defaultdict(float)`, and its unused `keys` argument is gone.
   - **Paper agents and examples:** they share `components/values.py: DEFAULT_VALUE`: `None` for the undefined minimax value *, zeros for MCTS's (0, 0, 0).
@@ -52,7 +52,7 @@ Entry format:
 - **Effect:** no change in behaviour (all tests pass). The paper's Section 4 description of an algorithm omits (V, d); recorded as P12 in `notes/`.
 
 ## 2026-11-29: Classical search: algorithms differ only in Evaluate (and stopping rule)
-- **Repo(s):** code `ad85279`
+- **Repo(s):** code `943df05`
 - **What:**
   - **Values:** `Evaluate` now stores each node's own priority (p_loc), and `Update` only takes minimums of p (best open priority) and c (cheapest goal), the same for all four algorithms. `Choose` is principal variation, i.e. the child with the lowest p, as in Best-First Minimax. The root's default value is (p_loc, p, c) = (−∞, −∞, ∞).
   - **Stopping:** BFS now stops at the first goal found.
@@ -68,7 +68,7 @@ Entry format:
 - **Effect:** tests unchanged and passing. BFS on the default grid drops from 314 to 272 iterations. The draft text for the supplement should describe this form (pending).
 
 ## 2026-11-29: BFS, DFS, A* and greedy best-first search as GTS agents (C10)
-- **Repo(s):** code `c005dea`
+- **Repo(s):** code `abfdeba`
 - **What:**
   - **Module:** new `components/classical.py` turns search problems into Max-only games (a goal is a terminal state with utility 1). `Update` passes two things up the tree: the best priority of an open node in each subtree, and the cheapest goal found there. The agents differ only in the priority: BFS uses depth, DFS uses −depth with a depth limit, A* uses g + h, and greedy uses h. BFS and A* stop when no open node can beat the best goal found, so their solutions are optimal.
   - **Example:** `examples/gridworld_search.py` replaces the broken `gridworld_bfs.py`.
@@ -80,13 +80,13 @@ Entry format:
   - **Paper:** the supplement's claim that BFS and DFS back up only the minimax value is inaccurate for GTS (a draft fix is pending).
 
 ## 2026-11-29: budget_termination counts GTS iterations (C10)
-- **Repo(s):** code `2b27087`
+- **Repo(s):** code `8c62a85`
 - **What:** `TreeSearchAgent.search` now updates `search_stats["iterations"]` on every iteration, and `budget_termination(n)` stops after `n` iterations. The test fixture `budget_agent` now uses it. New test: `tests/test_control.py`.
 - **Why:** `budget_termination` read `search_stats["expansions"]`, which was never set, so a budget-limited search never stopped.
 - **Effect:** none on the paper's experiments, which use CPU-time budgets. Iteration-budget searches (tests, examples) now work.
 
 ## 2026-11-29: Mobility as the Clobber heuristic (C3)
-- **Repo(s):** code `e1c70d9`
+- **Repo(s):** code `7a341b1`
 - **What:** `static_evaluation_clobber` now scores the difference in **movable stones**, i.e. stones with an orthogonally adjacent opponent stone (new helper `movable_stones`). New `tests/test_clobber_mobility.py` checks the count against OpenSpiel's legal moves, and checks that the evaluation is no longer fixed by whose turn it is. The C2 test's reference evaluation is updated to match.
 - **Why:** every Clobber move captures exactly one stone, so the material difference only depended on whose turn it was: the old heuristic returned 0.5 with Max to move and 0.73 with Min to move, in every position. Eval-based agents were effectively searching without a heuristic, guided only by search depth and expansion order. A raw count of legal moves wouldn't work either, because each adjacent pair of opposing stones gives one move to each side.
 - **Effect:** the Clobber results change for BFMM, BF_UCT, BF_SUM and MC_EV; rerun needed. The supplement's Clobber caption, which interprets BF_SUM's result, has to be revisited with the new data. No paper text describes the heuristics, so no other paper change.
@@ -109,19 +109,19 @@ Entry format:
 - **Effect:** none on results.
 
 ## 2026-11-29: Align HPC job settings and Python version (C9)
-- **Repo(s):** code `491fc38`
+- **Repo(s):** code `361e5fb`
 - **What:** both LSF jobs request 1 GB per core (2 GB kill limit); the agent search requests 8 cores instead of 9. `requires-python` is now `>=3.13`, and the cp312 wheels are gone from `uv.lock`.
 - **Why:** the job scripts and the Python version should match what the supplement reports.
 - **Effect:** none on results.
 
 ## 2026-11-29: Seed every game (C9)
-- **Repo(s):** code `ddc40c1`
+- **Repo(s):** code `b32d8a1`
 - **What:** `--seed` (default 0) in both experiment scripts. Each game seeds Python's `random` from the base seed, the game's identity (pairwise: game, agents, repetition; agent search: game, iteration) and the retry attempt. Output formats are unchanged. New `tests/test_seeding.py` checks that `random` is the only source of randomness.
 - **Why:** nothing was seeded, so not even iteration-budget runs could be reproduced.
 - **Effect:** with CPU-time budgets, runs are only statistically reproducible, because iterations per move depend on the machine. With iteration budgets they're exact.
 
 ## 2026-11-29: Agent search ranks agents over both sides (C1)
-- **Repo(s):** paper `87e3caf` / code `53a75d0`
+- **Repo(s):** paper `87e3caf` / code `ae27adf`
 - **What:**
   - **Code:** H-UCB moves to `experiments/hucb.py` (`agent_search`). The selected agent now alternates between Max and Min and is rewarded with its own utility. Output lines gain a fifth field, the selected agent, and `process_agent_search.py` counts that field instead of the Max agent.
   - **Tests:** new tests in `tests/test_agent_search.py` use fake games.
@@ -130,13 +130,13 @@ Entry format:
 - **Effect:** the agent search must be rerun. Old output (4 fields) can't be read by the new `process_agent_search.py`.
 
 ## 2026-11-29: Score agents over their games as both Max and Min (C1)
-- **Repo(s):** code `8d42d4e`
+- **Repo(s):** code `924c96d`
 - **What:** `process_pairwise.py` gets `agent_scores()`, which averages each agent's utility against each opponent over both sides, excluding self-play. It's used for the per-game table columns, the Total column and the bar charts.
 - **Why:** scores averaged each agent's utility as Max only and dropped its 50 games per pair as Min, contradicting the paper's description. The first-player advantage differs a lot between games (e.g. Lines of Action vs Connect Four), so this skewed the results.
 - **Effect:** the C1 scoring tests pass. All of Table 1 changes, and with it the ★ marks and the claims based on them. The C8 hard-coded Fig. 5 numbers are still open.
 
 ## 2026-11-29: Evaluate states from Max's observation (C2)
-- **Repo(s):** code `52666db`
+- **Repo(s):** code `8fa5119`
 - **What:** `static_evaluation` now always reads `observation_tensor(0)` (Max's view). The plane indices are corrected for Connect Four, Pentago and Clobber, and Y no longer picks planes by `moves % 2`. The Checkers indices already matched Max's view. Breakthrough, Lines of Action and Oware were unaffected, because their observation is the same for both players.
 - **Why:** OpenSpiel's observation is player-relative in several games, but the heuristics assumed fixed Max/Min planes. Connect Four and Pentago were evaluated inverted whenever Max was to move, and Checkers whenever Min was to move.
 - **Effect:** all C2 tests pass. Results change for the Eval-based agents (BFMM, BF_UCT, BF_SUM, MC_EV) in Connect Four, Pentago and Checkers, so a rerun is needed. No paper change, since the heuristics aren't described there. C3 (the Clobber heuristic carries no information) is still open.
@@ -150,13 +150,13 @@ Entry format:
 - **Effect:** Thomas's `\tobo` note on "single terminal outcome" is resolved (removed). The phrase meant that utility is only given in terminal states (no intermediate rewards); the new wording says "a single outcome at the end of play". The examples given for each exclusion reason still need confirming.
 
 ## 2026-11-29: Use the player to move instead of move parity (C4)
-- **Repo(s):** code `7952362`
+- **Repo(s):** code `df30ed5`
 - **What:** `GameState` has a new attribute `player` (0 = Max, 1 = Min). `PySpielState` takes it from `current_player()`, and the hand-written games use `moves % 2`, or 0 for the single-player GridWorld. `Node.is_max_node` and both experiment scripts now use it.
 - **Why:** in OpenSpiel Checkers a multi-jump is several consecutive actions by the same player. With `moves % 2`, the agents swapped sides after a multi-jump, and Max/Min nodes in the search tree were mislabelled, which affected UCB, PV, Upd_MM and move extraction.
 - **Effect:** the C4 test passes for all 8 games. Only the Checkers results change (the other 7 games strictly alternate); rerun needed. The paper text claims all games alternate, so it needs updating (pending).
 
 ## 2026-11-29: Retry crashing games in experiment scripts
-- **Repo(s):** code `f5956f1`
+- **Repo(s):** code `6eb9191`
 - **What:** new `experiments/retry.py` (`run_with_retries`), used by `experiment_pairwise.py` and `experiment_agent_search.py`, with a new option `--max-attempts` (default 5). Every failed attempt logs a traceback to stderr. If all attempts fail:
   - **pairwise:** the game is left out of the output, and rerunning with `--continue_from` plays it again
   - **agent search:** that iteration is skipped and the bandit statistics are left unchanged
@@ -164,7 +164,7 @@ Entry format:
 - **Effect:** none on results. A process that dies outright (e.g. a segfault in a pool worker) is not covered.
 
 ## 2026-11-29: Remove the max-history cutoff (C6)
-- **Repo(s):** code `20deb34`
+- **Repo(s):** code `3af6d25`
 - **What:** `PySpielState` no longer marks states at `max_history_length()` as 0.5 draws. Whether a game is over, and its result, now come only from OpenSpiel.
 - **Why:** the cutoff ran before `is_terminal()`, so a game won on its last possible move was scored as a draw: about 7% of random Y games, some in Pentago, and possibly Connect Four. Y can't end in a draw, yet the old data had 66 Y draws. Tested in OpenSpiel: every game is already over by its maximum length (Lines of Action is drawn at move 1000), so the cutoff never caught an unfinished game. Its original purpose was an unexplained Oware crash (Dec 2025).
 - **Effect:** the C6 tests pass. Y results change, and Pentago and Connect Four results may too. The search itself is also affected (rollouts and terminal values), so a rerun is needed. No paper change.
