@@ -5,6 +5,7 @@ import pytest
 
 from agents import get_agents
 from games import get_initial_state
+from general_tree_search.components.control import budget_termination
 
 
 @pytest.fixture(autouse=True)
@@ -31,15 +32,11 @@ def budget_agent():
     """
     Instantiate one of the paper's agents with an iteration budget instead of the
     CPU-time budget, so searches are deterministic under a fixed seed.
-    The root's sum_count is incremented exactly once per GTS iteration.
     """
 
     def _budget_agent(name, iterations):
         cls = get_agents(1.0)[name]
-
-        def should_terminate(agent, root):
-            return root.values["sum_count"] >= iterations
-
+        should_terminate = budget_termination(iterations)
         return type(f"{name}_budget", (cls,), {"should_terminate": should_terminate})()
 
     return _budget_agent

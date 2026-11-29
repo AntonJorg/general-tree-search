@@ -45,3 +45,4 @@ def test_plays_win_in_one(budget_agent, win_in_one, name):
     agent = budget_agent(name, ITERATIONS)
     root = agent.search(win_in_one)
     assert agent.get_solution(root) == 0
+

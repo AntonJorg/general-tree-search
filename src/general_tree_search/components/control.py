@@ -14,9 +14,9 @@ def timed_termination(time_budget: float):
     return _timed_termination
 
 
-def budget_termination(expansion_budget: float):
+def budget_termination(iteration_budget: int):
     def _budget_termination(agent: TreeSearchAgent, root: Node):
-        return agent.search_stats["expansions"] >= expansion_budget
+        return agent.search_stats["iterations"] >= iteration_budget
 
     return _budget_termination
 

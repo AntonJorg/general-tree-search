@@ -70,13 +70,12 @@ class TreeSearchAgent(ABC):
         # initialize search tree
         root = Node(state, parent=None, generating_action=None)
 
-        iterations = 0
         self.search_stats.clear()
         self.search_stats["start_time"] = time.process_time_ns()
 
         # iterate until termination condition is met
         while not self.should_terminate(root):
-            iterations += 1
+            self.search_stats["iterations"] += 1
 
             # block to simulate computationally heavy domains
             # not used in the paper experiments
@@ -97,7 +96,6 @@ class TreeSearchAgent(ABC):
             self.backpropagate(parent(child))
 
         self.search_stats["end_time"] = time.process_time_ns()
-        self.search_stats["iterations"] = iterations
 
         # return search tree
         return root
