@@ -176,6 +176,12 @@ plt.rcParams.update(
 #for game, averages in total_avg.items():
 #    save_heatmap(averages, out_dir, f"Game results: {game}", "Min player agent", "Max player agent", percent=True)
 
+def agent_scores(avg_df):
+    both_sides = (avg_df + (1 - avg_df.T)) / 2
+    both_sides = both_sides[both_sides.index]
+    return both_sides.where(~np.eye(len(both_sides), dtype=bool)).mean(axis=1)
+
+
 def create_figure(avg_df, game_str):
     print(game_str)
     fig, axes = plt.subplots(1, 3, figsize=(17, 6))
@@ -183,7 +189,7 @@ def create_figure(avg_df, game_str):
     colors = plt.rcParams["axes.prop_cycle"].by_key()["color"]
 
     # barchart
-    avg_utility_pr_agent = avg_df.T.where(~np.eye(len(avg_df), dtype=bool)).mean()
+    avg_utility_pr_agent = agent_scores(avg_df)
     
     ax = axes[0]
     ax.set_title("Avg. Utility vs. All Other Agents")
@@ -286,13 +292,13 @@ for game_str in totals.keys():
     #print(50 - total_df.T["MCTS"])
     #exit()
 
-    averages[game_str.replace("_", " ").title()] = avg_df.T.where(~np.eye(len(avg_df), dtype=bool)).mean()
+    averages[game_str.replace("_", " ").title()] = agent_scores(avg_df)
 
     create_figure(avg_df, game_str)
 
 
 avg_df = total_total_df / total_count_df
-averages["Total"] = avg_df.T.where(~np.eye(len(avg_df), dtype=bool)).mean()
+averages["Total"] = agent_scores(avg_df)
 
 create_figure(avg_df, "all_games_aggregated")
 
