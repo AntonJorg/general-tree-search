@@ -123,8 +123,6 @@ with Pool(args.n_workers) as p:
     for result in p.imap_unordered(run_game, work_generator()):
         idx, result = result[0], result[1:]
         if result == [None]:
-            # skipped after repeated crashes; not printed, so a rerun with
-            # --continue_from on this output will play it again
             continue
         # output via stdout
         # collection/storage handled elsewhere

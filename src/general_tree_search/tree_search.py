@@ -93,9 +93,7 @@ class TreeSearchAgent(ABC):
 
             # evaluate leaf node
             child.values = self.evaluate(child)
-            # backpropagate through search tree (alg. 3), starting at the
-            # parent of the evaluated node: evaluate already set its value, and
-            # updating it again would double count terminal visits (C5)
+            # backpropagate through search tree (alg. 3)
             self.backpropagate(parent(child))
 
         self.search_stats["end_time"] = time.process_time_ns()

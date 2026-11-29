@@ -127,7 +127,6 @@ def search_game(game_str):
             label=f"search iteration {i} ({game_str} {max_name} vs {min_name})",
         )
         if result is None:
-            # skipped after repeated crashes; the bandit statistics are left untouched
             continue
 
         # Update max agent stats
