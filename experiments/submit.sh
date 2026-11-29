@@ -9,11 +9,11 @@
 ### -- specify that the cores must be on the same host --
 #BSUB -R "span[hosts=1]"
 ### -- set per core memory limit -- 
-#BSUB -R "rusage[mem=512MB]"
+#BSUB -R "rusage[mem=1GB]"
 ### -- request specific cpu model --
 #BSUB -R "select[model == XeonE5_2660v3]"
 ### -- per core memory limit (job is killed if exceeded) --
-#BSUB -M 1GB
+#BSUB -M 2GB
 ### -- set walltime limit: hh:mm --
 #BSUB -W 48:00
 ### -- set the email address --

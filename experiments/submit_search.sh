@@ -5,7 +5,7 @@
 ### -- set the job Name --
 #BSUB -J GTS_Test
 ### -- ask for number of cores (default: 1) --
-#BSUB -n 9
+#BSUB -n 8
 ### -- specify that the cores must be on the same host --
 #BSUB -R "span[hosts=1]"
 ### -- set per core memory limit -- 
