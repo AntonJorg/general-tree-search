@@ -1,6 +1,6 @@
 # General Tree Search (GTS)
 
-This repository contains the reference implementation of **General Tree Search (GTS)**, a unified framework for game-playing agents described in our paper 'A Generalised Approach to Search Algorithms in Games,' as well as scripts for reproducing the experiments.
+This repository contains the implementation of **General Tree Search (GTS)**, a unified framework for game-playing agents presented in our paper 'A Generalised Approach to Search Algorithms in Games,' as well as scripts for reproducing the experiments.
 
 ## Overview
 
@@ -13,7 +13,7 @@ It also generalises to classical search, allowing for the implementation of BFS,
 - Modular agent construction via component functions
 - Built-in agents: Best-First Minimax, MCTS, and 6 hybrids
 - Bandit-based search over agent space (Hierarchical UCB)
-- Example environment: Connect Four
+- PySpiel compatibility (see experiments)
 
 ## Requirements
 
@@ -22,13 +22,33 @@ It also generalises to classical search, allowing for the implementation of BFS,
 
 ## Usage
 
-To reproduce the experiment, run the following:
+To reproduce the pairwise matchup experiment, run the following:
 
 ```bash
-git clone https://github.com/AntonJorg/general-tree-search.git
-cd general-tree-search
-uv run experiments/run_experiment.py
+uv run experiments/experiment_pairwise.py
 ```
+
+Followed by:
+
+```bash
+uv run experiments/process_pairwise.py
+```
+
+Use `--help` to see available CLI parameters.
+
+For the agent search experiment, run:
+
+```bash
+uv run experiments/experiment_agent_search.py
+```
+
+Followed by:
+
+```bash
+uv run experiments/process_agent_search.py
+```
+
+To use the data obtained when we ran the experiments for the paper, point the processing scripts at the corresponding files in `results/raw`.
 
 ## Agent Configuration
 
@@ -58,9 +78,3 @@ Zero-sum and constant-sum is theoretically equivalent, so this poses no issues.
 ## Citation
 
 TBD after publication.
-
-## License
-
-- **Code**: This repository is licensed under the [MIT License](LICENSE).
-- **Article**: The accompanying paper is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
-

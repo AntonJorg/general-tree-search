@@ -78,6 +78,8 @@ class TreeSearchAgent(ABC):
         while not self.should_terminate(root):
             iterations += 1
 
+            # block to simulate computationally heavy domains
+            # not used in the paper experiments
             if delay:
                 start = time.process_time()
                 while time.process_time() - start < delay:
