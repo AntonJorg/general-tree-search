@@ -80,7 +80,7 @@ def run_game_sync(agent1, agent2, game_str):
     state = get_initial_state(game_str)
 
     while not state.is_terminal:
-        agent = pair[state.moves % 2]
+        agent = pair[state.player]
         root = agent.search(state)
         action = agent.get_solution(root)
         state = state.result(action)

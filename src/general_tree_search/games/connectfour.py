@@ -49,6 +49,7 @@ class ConnectFourState:
         self.player_mask = player_mask
 
         self.moves = moves
+        self.player = moves % 2
         self.action_sequence = action_sequence
 
         self.result_delay = result_delay

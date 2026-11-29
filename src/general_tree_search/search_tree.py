@@ -35,7 +35,7 @@ class Node[T]:
         return not self.unexpanded_actions
 
     def is_max_node(self):
-        return (self.state.moves % 2) == 0
+        return self.state.player == 0
 
     def to_tree_string(self, indent=0, max_indent=None):
         if max_indent is not None and indent > max_indent:

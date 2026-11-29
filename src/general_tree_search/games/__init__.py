@@ -11,6 +11,7 @@ class PySpielState:
         self.applicable_actions = state.legal_actions()
         self.is_terminal = state.is_terminal()
         self.utility = (state.rewards()[0] + 1) / 2
+        self.player = state.current_player()
 
         self.moves = moves
 

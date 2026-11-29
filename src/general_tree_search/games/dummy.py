@@ -20,6 +20,7 @@ class DummyState:
         self.is_terminal = not (self.utility is None and self.applicable_actions)
 
         self.moves = moves
+        self.player = moves % 2
 
     def __repr__(self):
         return f"DummyState[{self.position}]"

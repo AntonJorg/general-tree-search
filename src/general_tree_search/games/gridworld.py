@@ -39,6 +39,7 @@ class GridWorldState:
         world: list[list[Cell]] = default_world,
     ):
         self.player_position = player_position
+        self.player = 0
         self.world = world
         self.is_terminal = self._check_terminal()
         self.applicable_actions = self._find_applicable_actions()

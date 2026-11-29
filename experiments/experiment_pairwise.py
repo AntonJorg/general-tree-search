@@ -91,7 +91,7 @@ def play_game(game_str, agent1_name, agent2_name):
     state = get_initial_state(game_str)
 
     while not state.is_terminal:
-        agent = agents[state.moves % 2]
+        agent = agents[state.player]
 
         root = agent.search(state)
         action = agent.get_solution(root)
