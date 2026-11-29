@@ -41,7 +41,7 @@ agent_idx = {n: i for i, n in enumerate(get_agents(1.0).keys())}
 idx = 0
 prev_game = None
 for i, line in enumerate(data):
-    game, a1, a2, u = line.split()
+    game, a1, a2, u, selected = line.split()
 
     if game != prev_game:
         idx = 0
@@ -49,7 +49,7 @@ for i, line in enumerate(data):
     else:
         idx += 1
 
-    searches[game][agent_idx[a1], idx] = 1
+    searches[game][agent_idx[selected], idx] = 1
 
 
 plt.rcParams.update(
