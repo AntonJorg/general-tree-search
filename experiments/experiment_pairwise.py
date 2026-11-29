@@ -5,6 +5,7 @@ from collections import defaultdict
 
 from agents import get_agents
 from games import get_game_names, get_initial_state
+from retry import run_with_retries
 
 
 parser = argparse.ArgumentParser()
@@ -35,6 +36,13 @@ parser.add_argument(
     type=str,
     default=None,
     help="Output file to continue from",
+)
+parser.add_argument(
+    "-r",
+    "--max-attempts",
+    type=int,
+    default=5,
+    help="Attempts per game before it is skipped (rerun with --continue_from to fill gaps)",
 )
 
 args = parser.parse_args()
@@ -74,8 +82,7 @@ def work_generator():
                     yield (idx, game_str, agent1_name, agent2_name)
 
 
-def run_game(args):
-    idx, game_str, agent1_name, agent2_name = args
+def play_game(game_str, agent1_name, agent2_name):
     agents = [
         agent_dict[agent1_name](),
         agent_dict[agent2_name](),
@@ -91,7 +98,22 @@ def run_game(args):
 
         state = state.result(action)
 
-    return [idx, game_str, agent1_name, agent2_name, str(state.utility)]
+    return state.utility
+
+
+def run_game(work_item):
+    idx, game_str, agent1_name, agent2_name = work_item
+    utility = run_with_retries(
+        play_game,
+        game_str,
+        agent1_name,
+        agent2_name,
+        max_attempts=args.max_attempts,
+        label=f"game {idx} ({game_str} {agent1_name} vs {agent2_name})",
+    )
+    if utility is None:
+        return [idx, None]
+    return [idx, game_str, agent1_name, agent2_name, str(utility)]
 
 
 # game repetitions * number of games * number of agents squared
@@ -100,6 +122,10 @@ n_work_items = args.n_games * len(game_names) * len(agent_dict) * len(agent_dict
 with Pool(args.n_workers) as p:
     for result in p.imap_unordered(run_game, work_generator()):
         idx, result = result[0], result[1:]
+        if result == [None]:
+            # skipped after repeated crashes; not printed, so a rerun with
+            # --continue_from on this output will play it again
+            continue
         # output via stdout
         # collection/storage handled elsewhere
         print(

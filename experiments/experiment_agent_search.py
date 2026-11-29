@@ -5,6 +5,7 @@ import numpy as np
 
 from agents import get_agents
 from games import get_game_names, get_initial_state
+from retry import run_with_retries
 
 
 parser = argparse.ArgumentParser()
@@ -35,6 +36,13 @@ parser.add_argument(
     type=str,
     default=None,
     help="Output file to continue from",
+)
+parser.add_argument(
+    "-r",
+    "--max-attempts",
+    type=int,
+    default=5,
+    help="Attempts per game before that search iteration is skipped",
 )
 
 
@@ -110,7 +118,17 @@ def search_game(game_str):
         max_name = agent_names[max_idx]
         min_name = agent_names[min_idx]
 
-        result = run_game_sync(max_agents[max_name], min_agents[min_name], game_str)
+        result = run_with_retries(
+            run_game_sync,
+            max_agents[max_name],
+            min_agents[min_name],
+            game_str,
+            max_attempts=args.max_attempts,
+            label=f"search iteration {i} ({game_str} {max_name} vs {min_name})",
+        )
+        if result is None:
+            # skipped after repeated crashes; the bandit statistics are left untouched
+            continue
 
         # Update max agent stats
         max_utils[max_idx] += result
