@@ -1,4 +1,6 @@
 import sys
+import random
+from itertools import count
 import argparse
 from multiprocessing import Pool
 from collections import defaultdict
@@ -44,6 +46,13 @@ parser.add_argument(
     default=5,
     help="Attempts per game before it is skipped (rerun with --continue_from to fill gaps)",
 )
+parser.add_argument(
+    "-s",
+    "--seed",
+    type=int,
+    default=0,
+    help="Base seed; each game is seeded from it and the game's identity",
+)
 
 args = parser.parse_args()
 
@@ -79,10 +88,12 @@ def work_generator():
                 while games_played[agent1_name][agent2_name][game_str] < args.n_games:
                     games_played[agent1_name][agent2_name][game_str] += 1
                     idx += 1
-                    yield (idx, game_str, agent1_name, agent2_name)
+                    rep = games_played[agent1_name][agent2_name][game_str]
+                    yield (idx, game_str, agent1_name, agent2_name, rep)
 
 
-def play_game(game_str, agent1_name, agent2_name):
+def play_game(game_str, agent1_name, agent2_name, seed):
+    random.seed(seed)
     agents = [
         agent_dict[agent1_name](),
         agent_dict[agent2_name](),
@@ -102,12 +113,15 @@ def play_game(game_str, agent1_name, agent2_name):
 
 
 def run_game(work_item):
-    idx, game_str, agent1_name, agent2_name = work_item
+    idx, game_str, agent1_name, agent2_name, rep = work_item
+    attempt = count()
     utility = run_with_retries(
-        play_game,
-        game_str,
-        agent1_name,
-        agent2_name,
+        lambda: play_game(
+            game_str,
+            agent1_name,
+            agent2_name,
+            f"{args.seed}:{game_str}:{agent1_name}:{agent2_name}:{rep}:{next(attempt)}",
+        ),
         max_attempts=args.max_attempts,
         label=f"game {idx} ({game_str} {agent1_name} vs {agent2_name})",
     )

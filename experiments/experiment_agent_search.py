@@ -1,4 +1,6 @@
 import argparse
+import random
+from itertools import count
 from multiprocessing import Pool
 
 
@@ -45,13 +47,21 @@ parser.add_argument(
     help="Attempts per game before that search iteration is skipped",
 )
 
+parser.add_argument(
+    "-s",
+    "--seed",
+    type=int,
+    default=0,
+    help="Base seed; each game is seeded from it and the game's identity",
+)
 
 args = parser.parse_args()
 
 agent_dict = get_agents(args.search_time)
 game_names = get_game_names()
 
-def run_game_sync(agent1, agent2, game_str):
+def run_game_sync(agent1, agent2, game_str, seed):
+    random.seed(seed)
     pair = (agent1(), agent2())
     state = get_initial_state(game_str)
 
@@ -65,12 +75,17 @@ def run_game_sync(agent1, agent2, game_str):
 
 
 def search_game(game_str):
+    iteration = count()
+
     def play(max_name, min_name):
+        i, attempt = next(iteration), count()
         return run_with_retries(
-            run_game_sync,
-            agent_dict[max_name],
-            agent_dict[min_name],
-            game_str,
+            lambda: run_game_sync(
+                agent_dict[max_name],
+                agent_dict[min_name],
+                game_str,
+                f"{args.seed}:{game_str}:{i}:{next(attempt)}",
+            ),
             max_attempts=args.max_attempts,
             label=f"{game_str} {max_name} vs {min_name}",
         )
