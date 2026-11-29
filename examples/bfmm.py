@@ -1,5 +1,7 @@
+import pyspiel
+
 from general_tree_search import AgentDefinition
-from general_tree_search.games import ConnectFourState
+from general_tree_search.games import PySpielState
 from general_tree_search.components.choose import get_choose_principal_variation
 from general_tree_search.components.evaluate import get_setter_eval, static_evaluation
 from general_tree_search.components.control import timed_termination, if_fully_expanded
@@ -21,7 +23,7 @@ BFMMAgent = AgentDefinition(**methods).to_agent_type("BFMMAgent")
 agent = BFMMAgent()
 print(agent)
 
-state = ConnectFourState()
+state = PySpielState(pyspiel.load_game("connect_four").new_initial_state())
 print(state)
 
 while not state.is_terminal:
