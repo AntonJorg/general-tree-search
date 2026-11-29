@@ -1,4 +1,5 @@
 from general_tree_search import AgentDefinition
+from general_tree_search.components.values import DEFAULT_VALUE
 from general_tree_search.components.choose import (
     get_choose_uct,
     get_choose_principal_variation,
@@ -29,6 +30,7 @@ def get_agents(search_time):
         "evaluate": get_additive_eval(["utility", "sum_utility"], simulate),
         "update": get_update_sum("utility"),
         "get_solution": most_robust_child,
+        "default_value": DEFAULT_VALUE,
     }
 
     bfmm_methods = {
@@ -38,6 +40,7 @@ def get_agents(search_time):
         "evaluate": get_setter_eval(["static_evaluation"], static_evaluation),
         "update": get_update_minimax("static_evaluation"),
         "get_solution": get_minimax_child("static_evaluation"),
+        "default_value": DEFAULT_VALUE,
     }
 
     # then all agents are either using one of the above algorithms,

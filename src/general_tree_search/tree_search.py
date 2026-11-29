@@ -28,7 +28,8 @@ class AgentDefinition:
     Helper class for creating agent classes at runtime. Note that it takes 6 functions,
     instead of the 5 from the article. This is because we include `get_solution`
     here, which is not part of the 5 component functions, and only used after
-    the GTS algorithm has completed.
+    the GTS algorithm has completed. It also takes the default value d
+    (Algorithm 1), given to the root and to every new node before evaluation.
     """
 
     should_terminate: ShouldTerminate
@@ -37,6 +38,7 @@ class AgentDefinition:
     evaluate: Evaluate
     update: Update
     get_solution: ExtractSolution
+    default_value: dict
 
     def to_agent_type(self, name: str):
         cls = type(name, (TreeSearchAgent,), {})
@@ -58,6 +60,8 @@ class TreeSearchAgent(ABC):
     Game playing agent implementing the General Tree Search (GTS) algorithm.
     """
 
+    default_value: dict
+
     def __init__(self):
         self.search_stats = defaultdict(float)
 
@@ -68,7 +72,7 @@ class TreeSearchAgent(ABC):
         assert not state.is_terminal, "Cannot search terminal states!"
 
         # initialize search tree
-        root = Node(state, parent=None, generating_action=None)
+        root = Node(state, parent=None, generating_action=None, values=self.default_value)
 
         self.search_stats.clear()
         self.search_stats["start_time"] = time.process_time_ns()
@@ -88,7 +92,7 @@ class TreeSearchAgent(ABC):
             # forward pass through the search tree (alg. 2)
             node = self.select(root)
             # expand leaf node
-            child = single_expand(node)
+            child = single_expand(node, self.default_value)
 
             # evaluate leaf node
             child.values = self.evaluate(child)

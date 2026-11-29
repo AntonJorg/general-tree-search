@@ -1,4 +1,3 @@
-from collections import defaultdict
 from general_tree_search.games import GameState
 
 
@@ -15,8 +14,8 @@ class Node[T]:
         state: GameState[T],
         parent: "Node[T] | None",
         generating_action: T | None,
+        values: dict,
         depth: int = 0,
-        keys: list[str] | None = None,
     ):
         self._parent = parent
         self._children: list[Node[T]] = []
@@ -26,7 +25,7 @@ class Node[T]:
         self.generating_action = generating_action
         self.unexpanded_actions = self.state.applicable_actions.copy()
 
-        self.values: dict[str] = defaultdict(float)
+        self.values = dict(values)
 
     def __repr__(self):
         return f"Node[{self.values}]"
@@ -55,7 +54,7 @@ def children[T](node: Node[T]) -> list[Node[T]]:
     return node._children
 
 
-def single_expand[T](node: Node[T]) -> Node[T]:
+def single_expand[T](node: Node[T], default_value: dict) -> Node[T]:
     if node.state.is_terminal or not node.unexpanded_actions:
         return node
     action = node.unexpanded_actions.pop()
@@ -64,6 +63,7 @@ def single_expand[T](node: Node[T]) -> Node[T]:
         state=state,
         parent=node,
         generating_action=action,
+        values=default_value,
         depth=node.depth + 1,
     )
     node._children.append(child)

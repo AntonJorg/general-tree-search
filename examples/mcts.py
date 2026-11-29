@@ -1,6 +1,7 @@
 import pyspiel
 
 from general_tree_search import AgentDefinition
+from general_tree_search.components.values import DEFAULT_VALUE
 from general_tree_search.games import PySpielState
 from general_tree_search.components.choose import get_choose_uct
 from general_tree_search.components.evaluate import simulate, get_additive_eval
@@ -16,6 +17,7 @@ methods = {
     "evaluate": get_additive_eval(["utility", "sum_utility"], simulate),
     "update": get_update_sum("utility"),
     "get_solution": most_robust_child,
+    "default_value": DEFAULT_VALUE,
 }
 
 MCTSAgent = AgentDefinition(**methods).to_agent_type("MCTSAgent")

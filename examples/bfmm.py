@@ -1,6 +1,7 @@
 import pyspiel
 
 from general_tree_search import AgentDefinition
+from general_tree_search.components.values import DEFAULT_VALUE
 from general_tree_search.games import PySpielState
 from general_tree_search.components.choose import get_choose_principal_variation
 from general_tree_search.components.evaluate import get_setter_eval, static_evaluation
@@ -16,6 +17,7 @@ methods = {
     "evaluate": get_setter_eval(["static_evaluation"], static_evaluation),
     "update": get_update_minimax("static_evaluation"),
     "get_solution": get_minimax_child("static_evaluation"),
+    "default_value": DEFAULT_VALUE,
 }
 
 BFMMAgent = AgentDefinition(**methods).to_agent_type("BFMMAgent")

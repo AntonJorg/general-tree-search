@@ -18,7 +18,7 @@ def test_is_max_node_matches_player_to_move(game_str):
     for _ in range(3):
         state = get_initial_state(game_str)
         while not state.is_terminal:
-            node = Node(state, parent=None, generating_action=None)
+            node = Node(state, parent=None, generating_action=None, values={})
             plies += 1
             mismatches += node.is_max_node() != (state.state.current_player() == 0)
             state = state.result(random.choice(state.applicable_actions))

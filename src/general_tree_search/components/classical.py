@@ -9,8 +9,9 @@ Selection descends from the root, so every node carries
 Choose follows the child with the lowest p (principal variation) and Update
 takes minimums, so BFS, DFS, A* and greedy best-first search differ only in
 Evaluate's priority, plus the stopping rule. Path cost is the depth (unit
-step costs). The root is never evaluated; its default value is
-(p_loc, p, c) = (-inf, -inf, inf).
+step costs). The root is never evaluated, so its default value
+(p_loc, p, c) = (-inf, -inf, inf) keeps the search going until it has
+been expanded.
 """
 
 import math
@@ -20,6 +21,7 @@ from general_tree_search.components.control import if_fully_expanded
 from general_tree_search.search_tree import Node, children
 
 INF = math.inf
+DEFAULT_VALUE = {"p_loc": -INF, "p": -INF, "c": INF}
 
 
 def goal_cost(node: Node):
@@ -39,12 +41,12 @@ def get_evaluate(local_priority):
 
 
 def update(agent, node: Node, children: list[Node]):
-    p_loc = node.values.get("p_loc", -INF)
+    p_loc = node.values["p_loc"]
     own = INF if node.is_fully_expanded() else p_loc
     return {
         "p_loc": p_loc,
         "p": min([own] + [c.values["p"] for c in children]),
-        "c": min([node.values.get("c", INF)] + [c.values["c"] for c in children]),
+        "c": min([node.values["c"]] + [c.values["c"] for c in children]),
     }
 
 
@@ -54,16 +56,16 @@ def choose_principal_variation(agent, node: Node, children: list[Node]):
 
 def stop_at_optimal_goal(agent, root: Node):
     """Stop when no open node can lead to a cheaper goal than the best one found."""
-    return root.values.get("c", INF) <= root.values.get("p", -INF)
+    return root.values["c"] <= root.values["p"]
 
 
 def stop_at_first_goal(agent, root: Node):
-    return root.values.get("c", INF) < INF or root.values.get("p", -INF) == INF
+    return root.values["c"] < INF or root.values["p"] == INF
 
 
 def extract_path(agent, root: Node):
     """Actions from the root to the cheapest goal found, or None if none was found."""
-    if root.values.get("c", INF) == INF:
+    if root.values["c"] == INF:
         return None
     path, node = [], root
     while goal_cost(node) == INF:
@@ -80,6 +82,7 @@ def classical_search_agent(name, local_priority, should_terminate):
         evaluate=get_evaluate(local_priority),
         update=update,
         get_solution=extract_path,
+        default_value=DEFAULT_VALUE,
     ).to_agent_type(name)
 
 
