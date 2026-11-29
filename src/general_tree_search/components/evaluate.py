@@ -63,7 +63,7 @@ def static_evaluation(state):
     pyspiel_state = state.state
     game = pyspiel_state.get_game()
     shape = game.observation_tensor_shape()
-    observation = np.array(pyspiel_state.observation_tensor()).reshape(shape)
+    observation = np.array(pyspiel_state.observation_tensor(0)).reshape(shape)
 
     match game.to_string().split("(")[0]:
         case "connect_four":
@@ -97,8 +97,8 @@ def static_evaluation_breakthrough(state, observation):
 
 
 def static_evaluation_clobber(state, observation):
-    score_max = np.sum(observation[1])
-    score_min = np.sum(observation[0])
+    score_max = np.sum(observation[0])
+    score_min = np.sum(observation[1])
 
     return 1 / (1 + np.exp(score_min - score_max))
 
@@ -142,8 +142,8 @@ def static_evaluation_oware(state, observation):
 def static_evaluation_pentago(state, observation):
     weights = {2: 1, 3: 5, 4: 13}
     
-    counts_max = count_lines(observation[1], [2, 3, 4])
-    counts_min = count_lines(observation[0], [2, 3, 4])
+    counts_max = count_lines(observation[0], [2, 3, 4])
+    counts_min = count_lines(observation[1], [2, 3, 4])
 
     score_max = sum(weights[c] * counts_max[c] for c in counts_max)
     score_min = sum(weights[c] * counts_min[c] for c in counts_min)
@@ -154,8 +154,8 @@ def static_evaluation_pentago(state, observation):
 def static_evaluation_connect_four(state, observation):
     weights = {2: 1, 3: 5}
     
-    counts_max = count_lines(observation[0], [2, 3])
-    counts_min = count_lines(observation[1], [2, 3])
+    counts_max = count_lines(observation[1], [2, 3])
+    counts_min = count_lines(observation[0], [2, 3])
 
     score_max = sum(weights[c] * counts_max[c] for c in counts_max)
     score_min = sum(weights[c] * counts_min[c] for c in counts_min)
@@ -203,11 +203,7 @@ def count_lines(board, lengths_to_count):
 
 def static_evaluation_y(state, observation):
     N = observation.shape[1]
-    player = state.moves % 2
-    board_max = observation[player]
-    board_min = observation[1 - player]
-
-    board = board_max - board_min
+    board = observation[0] - observation[1]
 
     for size in range(N - 1, 0, -1):
         new_board = np.zeros((size, size))
