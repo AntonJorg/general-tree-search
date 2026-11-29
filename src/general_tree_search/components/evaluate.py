@@ -96,9 +96,19 @@ def static_evaluation_breakthrough(state, observation):
     return 1 / (1 + np.exp(score_min - score_max))
 
 
+def movable_stones(own, opp):
+    # stones with an orthogonally adjacent opponent stone, i.e. that can capture
+    adjacent = np.zeros_like(opp, dtype=bool)
+    adjacent[1:] |= opp[:-1] == 1
+    adjacent[:-1] |= opp[1:] == 1
+    adjacent[:, 1:] |= opp[:, :-1] == 1
+    adjacent[:, :-1] |= opp[:, 1:] == 1
+    return int(np.sum((own == 1) & adjacent))
+
+
 def static_evaluation_clobber(state, observation):
-    score_max = np.sum(observation[0])
-    score_min = np.sum(observation[1])
+    score_max = movable_stones(observation[0], observation[1])
+    score_min = movable_stones(observation[1], observation[0])
 
     return 1 / (1 + np.exp(score_min - score_max))
 

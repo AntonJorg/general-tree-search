@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from games import get_initial_state
-from general_tree_search.components.evaluate import count_lines, static_evaluation
+from general_tree_search.components.evaluate import count_lines, movable_stones, static_evaluation
 
 
 def observation(state, player):
@@ -58,7 +58,7 @@ def reference_evaluation(game_str, state):
         w = {2: 1, 3: 5, 4: 13}
         return sigmoid(weighted_lines(obs[0], w) - weighted_lines(obs[1], w))
     if game_str == "clobber":
-        return sigmoid(obs[0].sum() - obs[1].sum())
+        return sigmoid(movable_stones(obs[0], obs[1]) - movable_stones(obs[1], obs[0]))
     if game_str == "checkers":
         max_score = obs[0].sum() + 5 * obs[1].sum()
         min_score = obs[3].sum() + 5 * obs[2].sum()
