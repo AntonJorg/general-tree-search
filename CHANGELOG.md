@@ -20,6 +20,12 @@ Entry format:
 
 <!-- entries below -->
 
+## 2026-12-20: Oware games at the length limit are draws (C6)
+- **Repo(s):** code `bd09969`
+- **What:** `PySpielState` treats a state at `max_game_length` that OpenSpiel doesn't consider terminal as a terminal draw: utility 0.5, no applicable actions. New test in `tests/test_history_cutoff.py` builds an Oware game that reaches 1000 moves by avoiding captures.
+- **Why:** the C6 entry's claim that every game is already over by its maximum length is wrong for Oware. There, a game can reach 1000 moves with `is_terminal()` false and legal actions left, but OpenSpiel then refuses every move with a `SpielError`. Random games never get that long, so the C6 check missed it. In the rerun started 2026-12-20, a BF_SUM vs BF_SUM Oware game crashed this way when its search expanded past move 1000. This is the Oware crash the old cutoff was added for. Unlike the old cutoff, the fix leaves states that OpenSpiel considers terminal alone, so last-move wins keep their result.
+- **Effect:** only games whose play or search reaches move 1000 change, which in practice means Oware. The rerun started 2026-12-20 runs the old code: an Oware game that crashed there was retried with a new seed, which slightly biases Oware against long, looping games. Those games have to be replayed with the fixed code once the run has finished.
+
 ## 2026-12-20: Pairwise output records the repetition; analysis uses complete rounds
 - **Repo(s):** code `6f2e23a`
 - **What:**
