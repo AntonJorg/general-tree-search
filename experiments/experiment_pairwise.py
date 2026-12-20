@@ -82,14 +82,14 @@ def work_generator():
         for d1 in d2.values()
         for v in d1.values()
     ) 
-    for agent1_name in agent_dict:
-        for agent2_name in agent_dict:
-            for game_str in game_names:
-                while games_played[agent1_name][agent2_name][game_str] < args.n_games:
-                    games_played[agent1_name][agent2_name][game_str] += 1
-                    idx += 1
-                    rep = games_played[agent1_name][agent2_name][game_str]
-                    yield (idx, game_str, agent1_name, agent2_name, rep)
+    for rep in range(1, args.n_games + 1):
+        for agent1_name in agent_dict:
+            for agent2_name in agent_dict:
+                for game_str in game_names:
+                    if games_played[agent1_name][agent2_name][game_str] < rep:
+                        games_played[agent1_name][agent2_name][game_str] += 1
+                        idx += 1
+                        yield (idx, game_str, agent1_name, agent2_name, rep)
 
 
 def play_game(game_str, agent1_name, agent2_name, seed):
