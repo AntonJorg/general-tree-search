@@ -20,6 +20,12 @@ Entry format:
 
 <!-- entries below -->
 
+## 2026-12-20: Pairwise games played in rounds
+- **Repo(s):** code `ee92c3f`
+- **What:** `experiment_pairwise.py` now schedules games repetition by repetition: every (Max agent, Min agent, game) combination plays its k-th game before any plays its (k+1)-th. `--continue_from` fills gaps the same way.
+- **Why:** previously each agent pair played all its games before the next pair started, so partial output covered only some pairs and couldn't be analysed.
+- **Effect:** after k rounds (8 × 8 × 8 = 512 games each), the partial output is a balanced tournament with k games per pair and game. Seeds depend only on each game's identity, so results don't depend on the order.
+
 ## 2026-11-29: Prior work on BF Minimax w/ UCB added to the bibliography (P4)
 - **Repo(s):** paper `3521e46`
 - **What:** `references.bib` gains `ramanujan2011trade` (Ramanujan & Selman, "Trade-offs in sampling-based adversarial planning", ICAPS 2011) and `lanctot2014monte` (Lanctot, Winands, Pepels & Sturtevant, "Monte Carlo tree search with heuristic evaluations using implicit minimax backups", IEEE CIG 2014). The text doesn't cite them yet.
