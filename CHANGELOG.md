@@ -20,6 +20,16 @@ Entry format:
 
 <!-- entries below -->
 
+## 2026-12-20: Pairwise output records the repetition; analysis uses complete rounds
+- **Repo(s):** code `6f2e23a`
+- **What:**
+  - **Output:** each line of `experiment_pairwise.py` output gains a fifth field, the repetition number.
+  - **Resuming:** `--continue_from` plays exactly the missing (game, Max agent, Min agent, repetition) entries.
+  - **Analysis:** `process_pairwise.py` by default keeps only rounds completed by every game × Max agent × Min agent combination, and reports how many it used. `--all-rounds` keeps everything. Old 4-field output is still read, numbered in file order.
+  - **Tests:** new `tests/test_pairwise_rounds.py`.
+- **Why:** with 8 parallel workers, a snapshot of a running experiment usually ends in a partly finished round, which would unbalance the tournament. Previously, `--continue_from` also replayed a game skipped after failed retries under the wrong repetition number and seed.
+- **Effect:** none on results from a run that finishes cleanly. Partial output can now be analysed after any number of finished rounds.
+
 ## 2026-12-20: Pairwise games played in rounds
 - **Repo(s):** code `ee92c3f`
 - **What:** `experiment_pairwise.py` now schedules games repetition by repetition: every (Max agent, Min agent, game) combination plays its k-th game before any plays its (k+1)-th. `--continue_from` fills gaps the same way.
