@@ -3,9 +3,9 @@ import random
 from itertools import count
 import argparse
 from multiprocessing import Pool
-from collections import defaultdict
 
 from agents import get_agents
+from pairwise_rounds import parse_results
 from games import get_game_names, get_initial_state
 from retry import run_with_retries
 
@@ -61,33 +61,21 @@ agent_dict = get_agents(args.search_time)
 game_names = get_game_names()
 
     
-games_played = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))
+games_played = set()
 
 if args.continue_from is not None:
-
     with open(args.continue_from, "r") as f:
-        data = f.read()
-        data = data.splitlines()
-
-
-    for line in data:
-        game, a1, a2, _ = line.split()
-        games_played[a1][a2][game] += 1
+        for game, a1, a2, _, rep in parse_results(f.read().splitlines()):
+            games_played.add((game, a1, a2, rep))
 
 
 def work_generator():
-    idx = sum(
-        v
-        for d2 in games_played.values()
-        for d1 in d2.values()
-        for v in d1.values()
-    ) 
+    idx = len(games_played)
     for rep in range(1, args.n_games + 1):
         for agent1_name in agent_dict:
             for agent2_name in agent_dict:
                 for game_str in game_names:
-                    if games_played[agent1_name][agent2_name][game_str] < rep:
-                        games_played[agent1_name][agent2_name][game_str] += 1
+                    if (game_str, agent1_name, agent2_name, rep) not in games_played:
                         idx += 1
                         yield (idx, game_str, agent1_name, agent2_name, rep)
 
@@ -127,7 +115,7 @@ def run_game(work_item):
     )
     if utility is None:
         return [idx, None]
-    return [idx, game_str, agent1_name, agent2_name, str(utility)]
+    return [idx, game_str, agent1_name, agent2_name, str(utility), str(rep)]
 
 
 # game repetitions * number of games * number of agents squared

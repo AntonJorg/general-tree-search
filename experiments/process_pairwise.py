@@ -1,4 +1,5 @@
 import argparse
+import sys
 from pathlib import Path
 from collections import defaultdict
 from datetime import datetime
@@ -7,12 +8,16 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
+from pairwise_rounds import parse_results, complete_rounds
+
 
 parser = argparse.ArgumentParser()
 parser.add_argument("-i", "--input", required=True,
                     help="Input path")
 parser.add_argument("-o", "--output", default="results/processed",
                     help="Output path")
+parser.add_argument("--all-rounds", action="store_true",
+                    help="Include incomplete rounds (by default only repetitions played by every pair and game are used)")
 
 args = parser.parse_args()
 
@@ -28,8 +33,18 @@ out_dir.mkdir(parents=True, exist_ok=True)
 
 
 with open(input_path, "r") as f:
-    data = f.read()
-    data = data.splitlines()
+    results = parse_results(f.read().splitlines())
+
+if not args.all_rounds:
+    n_games = len(results)
+    results, rounds, round_size = complete_rounds(results)
+    print(
+        f"Using {len(rounds)} complete rounds of {round_size} games "
+        f"({len(results)} of {n_games} games)",
+        file=sys.stderr,
+    )
+    if not results:
+        sys.exit("No complete rounds yet (use --all-rounds to include incomplete ones)")
 
 
 totals = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
@@ -47,12 +62,7 @@ game_counts = defaultdict(int)
 
 test = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))
 
-for line in data:
-    game, a1, a2, u = line.split()
-    #if a1 == a2:
-    #    continue
-    u = float(u)
-
+for game, a1, a2, u, _ in results:
     test[a1][a2][game] += 1
 
     totals[game][a1][a2] += u
