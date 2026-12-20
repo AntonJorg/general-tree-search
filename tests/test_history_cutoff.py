@@ -4,6 +4,7 @@ not be turned into a draw by the max-history cutoff.
 """
 
 import random
+import re
 
 import pyspiel
 import pytest
@@ -47,3 +48,37 @@ def test_y_never_draws():
         while not state.is_terminal:
             state = state.result(random.choice(state.applicable_actions))
         assert state.utility in (0.0, 1.0)
+
+
+def oware_game_reaching_limit(seed=1):
+    """Actions of an Oware game that reaches max_game_length without ending (captures avoided)."""
+    game = pyspiel.load_game("oware", game_configs["oware"])
+    scores = lambda s: re.findall(r"score = (\d+)", str(s))
+    rng = random.Random(seed)
+    for _ in range(20):
+        state, actions = game.new_initial_state(), []
+        while not state.is_terminal() and len(actions) < game.max_game_length():
+            quiet = [
+                a for a in state.legal_actions()
+                if scores(state.child(a)) == scores(state)
+            ]
+            actions.append(rng.choice(quiet or state.legal_actions()))
+            state.apply_action(actions[-1])
+        if not state.is_terminal():
+            return actions
+    pytest.skip("no Oware game reached the length limit")
+
+
+def test_oware_at_length_limit_is_a_draw():
+    actions = oware_game_reaching_limit()
+
+    state = get_initial_state("oware")
+    for action in actions[:-1]:
+        state = state.result(action)
+    assert not state.is_terminal
+
+    state = state.result(actions[-1])
+    assert not state.state.is_terminal()
+    assert state.is_terminal
+    assert state.applicable_actions == []
+    assert state.utility == 0.5
